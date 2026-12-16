@@ -67,6 +67,14 @@ def check_gate(text: str) -> None:
     for part in ("SUBJECT", "EMAIL:", "FOLLOW-UP", "{{first_name}}",
                  "{{company}}", 'Reply "send"'):
         assert part in text, f"missing required part: {part}"
+    # Subject lines must stay short enough to read on a phone,
+    # and every placeholder must be balanced so a rep never
+    # sends a half-filled template by accident.
+    subjects = [ln for ln in text.splitlines()
+                if ln[:2] in ("1.", "2.", "3.")]
+    assert len(subjects) == 3, "need exactly three subject variants"
+    assert all(len(ln) <= 80 for ln in subjects), "subject too long"
+    assert text.count("{{") == text.count("}}"), "unbalanced placeholders"
 
 
 def main() -> None:
